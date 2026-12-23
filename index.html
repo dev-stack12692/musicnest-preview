@@ -6,8 +6,9 @@
 <title>MusicNest — free, ad-free music for Android</title>
 <meta name="description" content="MusicNest is a free, ad-free music app for Android, made for Indian listeners. Synced lyrics, offline downloads, Discord Rich Presence and no audio ads.">
 <meta name="theme-color" content="#100C0A">
-<link rel="icon" href="https://musicnest.me/favicon-192.png">
-<link rel="apple-touch-icon" href="https://musicnest.me/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="MusicNest — free, ad-free music for Android">
 <meta property="og:description" content="Synced lyrics, offline downloads, Discord Rich Presence. No ads, no sign-in wall.">
 <meta property="og:image" content="https://musicnest.me/og-image.png">
@@ -125,8 +126,9 @@ section{position:relative;padding-block:clamp(56px,9vw,110px);scroll-margin-top:
   border-bottom:1px solid rgba(255,255,255,.07);
 }
 .nav-in{width:100%;max-width:var(--maxw);margin-inline:auto;display:flex;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;letter-spacing:-.02em}
-.brand img{width:30px;height:30px;border-radius:50%}
+.brand{display:flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;letter-spacing:-.03em;line-height:1;color:var(--tx);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:23%;display:block;box-shadow:0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.10);transition:box-shadow .25s ease}
+.brand:hover img{box-shadow:0 2px 8px -2px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.16)}
 .nav-links{display:none;gap:4px;margin-left:auto}
 .nav-links a{
   padding:9px 13px;border-radius:999px;font-size:14.5px;color:var(--mu);
@@ -349,6 +351,8 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
 .foot-links{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--mu)}
 .foot-links a:hover{color:var(--tx)}
 .copy{color:var(--mu-2);font-size:12.5px}
+.foot-brand{display:inline-flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:15.5px;letter-spacing:-.03em;line-height:1;color:var(--tx);text-decoration:none;margin-bottom:22px}
+.foot-brand img{width:26px;height:26px;border-radius:23%;display:block;box-shadow:0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.10)}
 .disclaimer{color:var(--mu-2);font-size:12px;line-height:1.6;margin-top:18px;max-width:80ch}
 
 /* ---------- reveal ---------- */
@@ -364,7 +368,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
 <body>
 <nav class="nav">
   <div class="nav-in">
-    <a class="brand" href="https://musicnest.me"><img src="https://musicnest.me/logo.png" alt="" width="30" height="30">MusicNest</a>
+    <a class="brand" href="https://musicnest.me"><img src="icon.svg" alt="" width="30" height="30">MusicNest</a>
     <div class="nav-links">
       <a href="#features">Features</a>
       <a href="#screens">Screens</a>
@@ -410,7 +414,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
         <img src="shots/48381.jpg" alt="MusicNest home screen with the evening greeting, a Made for you card and your shortcuts" width="720" height="1332" fetchpriority="high">
       </div>
       <div class="float float-b">
-        <img src="https://musicnest.me/logo.png" alt="" width="34" height="34" loading="lazy" decoding="async">
+        <img src="icon.svg" alt="" width="34" height="34" loading="lazy" decoding="async">
         <div><div class="t">Synced lyrics</div><div class="s">Line by line, in time</div></div>
       </div>
     </div>
@@ -640,6 +644,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
 
 <footer>
   <div class="wrap">
+    <a class="foot-brand" href="https://musicnest.me" aria-label="MusicNest home"><img src="icon.svg" alt="" width="26" height="26" loading="lazy" decoding="async">MusicNest</a>
     <div class="foot">
       <div class="foot-links">
         <a href="https://github.com/dev-stack12692/MusicNest">GitHub</a>

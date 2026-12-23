@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="72" height="72" role="img" aria-label="MusicNest">
+  <defs>
+    <linearGradient id="bg" x1="10" y1="10" x2="98" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#381A15"/>
+      <stop offset=".5" stop-color="#7F2D24"/>
+      <stop offset="1" stop-color="#E86A58"/>
+    </linearGradient>
+    <clipPath id="sq"><rect x="18" y="18" width="72" height="72" rx="16.5" ry="16.5"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect x="0" y="0" width="108" height="108" fill="url(#bg)"/>
+    <circle cx="54" cy="54" r="36" fill="none" stroke="#ffffff" stroke-opacity=".102" stroke-width="1.5"/>
+    <circle cx="54" cy="54" r="46" fill="none" stroke="#ffffff" stroke-opacity=".063" stroke-width="1.5"/>
+    <path d="M32,60 C36,74 72,74 76,60" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M28,52 C32,78 76,78 80,52" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M26,44 C28,84 80,84 82,44" fill="none" stroke="#ffffff" stroke-opacity=".502" stroke-width="2" stroke-linecap="round"/>
+    <path d="M44,57 C40.7,57 38,59.2 38,62 C38,64.8 40.7,67 44,67 C47.3,67 50,64.8 50,62 L50,42 L66,37 L66,57 C62.7,57 60,59.2 60,62 C60,64.8 62.7,67 66,67 C69.3,67 72,64.8 72,62 L72,32 L44,38 Z" fill="#ffffff"/>
+  </g>
+</svg>
