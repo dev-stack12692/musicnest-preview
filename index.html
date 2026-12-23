@@ -209,8 +209,10 @@ section{position:relative;padding-block:clamp(56px,9vw,110px)}
 .rail{
   display:flex;gap:16px;overflow-x:auto;padding:6px 2px 18px;
   scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
+  scrollbar-width:none;scroll-padding-inline:2px;overscroll-behavior-x:contain;
 }
+.rail.is-drift{scroll-snap-type:none}
+.rail:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
 .rail::-webkit-scrollbar{display:none}
 .rail figure{
   margin:0;flex:0 0 auto;width:clamp(180px,44vw,232px);scroll-snap-align:center;
@@ -223,8 +225,8 @@ section{position:relative;padding-block:clamp(56px,9vw,110px)}
 }
 .rail figcaption{color:var(--mu-2);font-size:12.5px;margin-top:9px;text-align:center}
 @media(min-width:960px){
-  .rail{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
-  .rail figure{width:auto}
+  .rail{gap:20px;padding-bottom:22px}
+  .rail figure{width:clamp(210px,17vw,246px)}
 }
 
 /* ---------- stats ---------- */
@@ -650,50 +652,145 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* glass reacts to the finger or cursor */
+  /* the light follows the finger or the cursor, and keeps following through a scroll */
   if(!reduce){
-    var live = null, raf = 0;
+    var hold = null, raf = 0;
     function paint(){
       raf = 0;
-      if(!live) return;
-      var el = live.el, r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', (live.x - r.left) + 'px');
-      el.style.setProperty('--my', (live.y - r.top) + 'px');
+      if(!hold) return;
+      var el = hold.el, r = el.getBoundingClientRect();
+      var x = Math.min(Math.max(hold.x - r.left, 0), r.width);
+      var y = Math.min(Math.max(hold.y - r.top, 0), r.height);
+      el.style.setProperty('--mx', x + 'px');
+      el.style.setProperty('--my', y + 'px');
     }
-    function onMove(e){
-      var el = e.currentTarget;
-      var p = e.touches ? e.touches[0] : e;
-      live = {el:el, x:p.clientX, y:p.clientY};
+    function track(el, x, y){
+      hold = {el:el, x:x, y:y};
       el.style.setProperty('--lit','1');
       if(!raf) raf = requestAnimationFrame(paint);
     }
-    function onEnter(e){ e.currentTarget.style.setProperty('--lit','1'); onMove(e); }
-    function onLeave(e){
-      var el = e.currentTarget;
+    function release(el){
+      el.classList.remove('is-live','is-press');
       el.style.setProperty('--lit','0');
-      el.classList.remove('is-live');
-      if(live && live.el === el) live = null;
+      if(hold && hold.el === el) hold = null;
     }
-    function onDown(e){
-      e.currentTarget.classList.add('is-press');
-      onMove(e);
-    }
-    function onUp(e){
-      var el = e.currentTarget;
-      el.classList.remove('is-press');
-      if(!e.touches) el.style.setProperty('--lit','0');
+    function bind(el){
+      var sx = 0, sy = 0, moved = false;
+      /* mouse and pen */
+      el.addEventListener('pointerdown', function(e){
+        if(e.pointerType === 'touch') return;
+        el.classList.add('is-live','is-press');
+        track(el, e.clientX, e.clientY);
+      }, {passive:true});
+      el.addEventListener('pointermove', function(e){
+        if(e.pointerType === 'touch') return;
+        track(el, e.clientX, e.clientY);
+      }, {passive:true});
+      el.addEventListener('pointerup', function(e){
+        if(e.pointerType === 'touch') return;
+        el.classList.remove('is-press','is-live');
+        if(e.pointerType === 'mouse') track(el, e.clientX, e.clientY); else release(el);
+      }, {passive:true});
+      el.addEventListener('pointercancel', function(e){
+        if(e.pointerType === 'touch') return;
+        release(el);
+      }, {passive:true});
+      el.addEventListener('pointerleave', function(e){
+        if(e.pointerType === 'touch') return;
+        if(!(hold && hold.el === el && e.buttons)) release(el);
+      }, {passive:true});
+      /* touch: touchmove stays passive, so the page still scrolls and the light keeps tracking the finger */
+      el.addEventListener('touchstart', function(e){
+        var t = e.touches[0]; if(!t) return;
+        sx = t.clientX; sy = t.clientY; moved = false;
+        el.classList.add('is-live','is-press');
+        track(el, t.clientX, t.clientY);
+      }, {passive:true});
+      el.addEventListener('touchmove', function(e){
+        var t = e.touches[0]; if(!t) return;
+        if(!moved && (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8)){
+          moved = true;
+          el.classList.remove('is-press','is-live');   /* dragging is light, not a press */
+        }
+        track(el, t.clientX, t.clientY);
+      }, {passive:true});
+      el.addEventListener('touchend', function(){ release(el); }, {passive:true});
+      el.addEventListener('touchcancel', function(){ release(el); }, {passive:true});
     }
     var targets = document.querySelectorAll('.glass, .btn');
-    for(var i=0;i<targets.length;i++){
-      var el = targets[i];
-      el.addEventListener('pointermove', onMove, {passive:true});
-      el.addEventListener('pointerenter', onEnter, {passive:true});
-      el.addEventListener('pointerleave', onLeave, {passive:true});
-      el.addEventListener('pointerdown', onDown, {passive:true});
-      el.addEventListener('pointerup', onUp, {passive:true});
-      el.addEventListener('pointercancel', onUp, {passive:true});
-    }
+    for(var i=0;i<targets.length;i++) bind(targets[i]);
   }
+
+  /* screens: a swipeable snap row that drifts slowly on wide screens and stops on touch */
+  (function(){
+    var rail = document.querySelector('.rail');
+    if(!rail) return;
+    var wide = matchMedia('(min-width:960px)');
+    var clones = [], running = false, paused = true, rafId = 0, last = 0, seen = false, idle = 0;
+
+    function addClones(){
+      if(clones.length) return;
+      var kids = [].slice.call(rail.children), i, c, im;
+      for(i=0;i<kids.length;i++){
+        c = kids[i].cloneNode(true);
+        c.setAttribute('aria-hidden','true');
+        im = c.querySelector('img');
+        if(im){ im.setAttribute('alt',''); im.removeAttribute('loading'); }
+        rail.appendChild(c); clones.push(c);
+      }
+    }
+    function dropClones(){
+      for(var i=0;i<clones.length;i++) clones[i].remove();
+      clones = [];
+    }
+    function resumeLater(ms){
+      clearTimeout(idle);
+      paused = true;
+      rail.classList.remove('is-drift');
+      idle = setTimeout(function(){
+        paused = false;
+        if(running) rail.classList.add('is-drift');
+      }, ms);
+    }
+    function tick(t){
+      rafId = requestAnimationFrame(tick);
+      var dt = last ? Math.min(t - last, 64) : 0;
+      last = t;
+      if(paused || !running || !seen || document.hidden) return;
+      var half = rail.scrollWidth / 2;
+      if(half <= 0) return;
+      rail.scrollLeft += 0.02 * dt;
+      if(rail.scrollLeft >= half) rail.scrollLeft -= half;
+    }
+    function enable(){
+      addClones();
+      running = true; paused = false;
+      rail.classList.add('is-drift');
+      if(!rafId) rafId = requestAnimationFrame(tick);
+    }
+    function disable(){
+      running = false; paused = true; last = 0;
+      if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+      rail.classList.remove('is-drift');
+      rail.scrollLeft = 0;
+      dropClones();
+    }
+    function sync(){ if(wide.matches && !reduce) enable(); else disable(); }
+
+    var inputs = ['pointerdown','touchstart','wheel','keydown','focusin'];
+    for(var i=0;i<inputs.length;i++){
+      rail.addEventListener(inputs[i], function(){ resumeLater(9000); }, {passive:true});
+    }
+    rail.addEventListener('pointerenter', function(){ resumeLater(4000); }, {passive:true});
+    rail.addEventListener('pointerleave', function(){ resumeLater(1500); }, {passive:true});
+
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ seen = es[0].isIntersecting; }, {threshold:.15}).observe(rail);
+    } else seen = true;
+
+    if(wide.addEventListener) wide.addEventListener('change', sync); else if(wide.addListener) wide.addListener(sync);
+    sync();
+  })();
 
   /* reveal on scroll */
   var rv = document.querySelectorAll('.rv');
