@@ -81,12 +81,10 @@ section{position:relative;padding-block:clamp(56px,9vw,110px);scroll-margin-top:
 /* ---------- glass ---------- */
 .glass{
   position:relative;isolation:isolate;
-  background:var(--glass);
+  background:var(--glass),linear-gradient(158deg,#1d1411,#171010);
   border:1px solid var(--line);
   border-radius:var(--r-lg);
   box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.14);
-  -webkit-backdrop-filter:blur(18px) saturate(155%);
-  backdrop-filter:blur(18px) saturate(155%);
   overflow:hidden;
   transition:transform .32s var(--ease),box-shadow .32s var(--ease),border-color .32s var(--ease);
 }
@@ -123,7 +121,7 @@ section{position:relative;padding-block:clamp(56px,9vw,110px);scroll-margin-top:
   position:sticky;top:0;z-index:40;padding:10px var(--pad);
   display:flex;align-items:center;gap:14px;
   background:linear-gradient(180deg,rgba(16,12,10,.86),rgba(16,12,10,.55));
-  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border-bottom:1px solid rgba(255,255,255,.07);
 }
 .nav-in{width:100%;max-width:var(--maxw);margin-inline:auto;display:flex;align-items:center;gap:14px}
@@ -390,11 +388,11 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
       <h1>Your music, <em>uninterrupted.</em></h1>
       <p class="lede">MusicNest is a free, ad-free music app built for Indian listeners. Stream in high quality, download for offline, follow synced lyrics line by line, and show what you are playing on Discord.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/dev-stack12692/MusicNest/releases/download/v1.4.4/MusicNest_v1.4.4.apk">
+        <a class="btn btn-primary" href="https://github.com/dev-stack12692/MusicNest/releases/latest">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
           Download APK
         </a>
-        <a class="btn btn-ghost" href="https://github.com/dev-stack12692/MusicNest/releases/tag/v1.4.5">What’s new</a>
+        <a class="btn btn-ghost" href="https://github.com/dev-stack12692/MusicNest/releases/latest">What’s new</a>
       </div>
       <div class="meta">
         <span class="chip">Android 8.0+</span>
@@ -440,7 +438,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
   <div class="wrap">
     <div class="stats">
       <div class="glass stat"><span class="tagline">Live from GitHub</span><div class="n" id="st-total">372</div><div class="k">APK downloads</div></div>
-      <div class="glass stat"><span class="tagline">Latest</span><div class="n" id="st-tag">v1.4.4</div><div class="k">Latest version</div></div>
+      <div class="glass stat"><span class="tagline">Latest</span><div class="n" id="st-tag">v1.4.5</div><div class="k">Latest version</div></div>
       <div class="glass stat"><span class="tagline">Released</span><div class="n date" id="st-date">11 Dec 2026</div><div class="k">Release date</div></div>
       <div class="glass stat"><span class="tagline">Shipped</span><div class="n" id="st-rel">8</div><div class="k">Releases shipped</div></div>
     </div>
@@ -569,14 +567,14 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
     <h2 class="h2">On your phone in a minute.</h2>
     <p class="lede">MusicNest is a direct APK, not a Play Store app. You download it, allow the install once, and it is done.</p>
     <div class="steps">
-      <article class="glass step rv"><div class="num">STEP 01</div><h3>Download the APK</h3><p>Tap the download button. The file comes straight from the official GitHub release for v1.4.4.</p></article>
+      <article class="glass step rv"><div class="num">STEP 01</div><h3>Download the APK</h3><p>Tap the download button. The file comes straight from the official GitHub release for <span class="ver">v1.4.5</span>.</p></article>
       <article class="glass step rv"><div class="num">STEP 02</div><h3>Allow the install</h3><p>Android asks once whether your browser or file manager may install apps. Allow it, then tap Install.</p></article>
       <article class="glass step rv"><div class="num">STEP 03</div><h3>Open and play</h3><p>Open MusicNest and search for a song. Signing in is optional, so you can start listening right away.</p></article>
     </div>
     <div class="hero-cta" style="margin-top:26px">
-      <a class="btn btn-primary" href="https://github.com/dev-stack12692/MusicNest/releases/download/v1.4.4/MusicNest_v1.4.4.apk">
+      <a class="btn btn-primary" href="https://github.com/dev-stack12692/MusicNest/releases/latest">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
-        Download MusicNest v1.4.4
+        Download MusicNest <span class="ver">v1.4.5</span>
       </a>
       <a class="btn btn-ghost" href="https://github.com/dev-stack12692/MusicNest/releases">all releases</a>
     </div>
@@ -840,6 +838,10 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
       var relEl = document.getElementById('st-rel');
       if(totalEl && downloads) totalEl.textContent = num(downloads);
       if(tagEl && latest && latest.tag_name) tagEl.textContent = latest.tag_name;
+      if(latest && latest.tag_name){
+        var vs = document.querySelectorAll('.ver');
+        for(var k=0;k<vs.length;k++) vs[k].textContent = latest.tag_name;
+      }
       if(dateEl && latest && latest.published_at) dateEl.textContent = shortDate(latest.published_at);
       if(relEl) relEl.textContent = list.filter(function(r){ return !r.draft; }).length;
     })
