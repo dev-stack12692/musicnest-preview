@@ -13,6 +13,9 @@
 <meta property="og:description" content="Synced lyrics, offline downloads, Discord Rich Presence. No ads, no sign-in wall.">
 <meta property="og:image" content="https://musicnest.me/og-image.png">
 <meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MusicNest","operatingSystem":"Android 8.0+","applicationCategory":"MultimediaApplication","softwareVersion":"1.4.5","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://musicnest.me/","image":"https://musicnest.me/og-image.png","author":{"@type":"Person","name":"Swapnendu"},"downloadUrl":"https://github.com/dev-stack12692/MusicNest/releases/latest"}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -357,6 +360,30 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
 .foot-brand img{width:26px;height:26px;border-radius:23%;display:block;box-shadow:0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.10)}
 .disclaimer{color:var(--mu-2);font-size:12px;line-height:1.6;margin-top:18px;max-width:80ch}
 
+/* ---------- open-app banner and shared-song screen (carried from the live page) ---------- */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:65}
+#oa-banner{background:#1A1210;border-bottom:1px solid rgba(255,255,255,.09)}
+#oa-banner.hidden{display:none}
+#oa-banner .oa-in{max-width:var(--maxw);margin:0 auto;padding:11px var(--pad);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;font-size:14.5px;font-weight:600}
+#oa-banner a{padding:9px 16px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:600;font-size:14px}
+#oa-banner a+a{background:rgba(255,255,255,.10);color:var(--tx)}
+#song-share[hidden]{display:none}
+#song-share{position:fixed;inset:0;z-index:200;background:rgba(10,8,7,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:22px;overflow:auto}
+.share-card{position:relative;width:100%;max-width:392px;background:#181110;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 26px 24px;text-align:center;box-shadow:0 40px 90px -30px #000}
+.share-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--mu);font-size:14px;cursor:pointer;line-height:1}
+.share-brand{display:flex;align-items:center;justify-content:center;gap:9px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:16px}
+.share-brand img{width:24px;height:24px;border-radius:7px}
+#song-share-art{width:190px;height:190px;object-fit:cover;border-radius:14px;margin:22px auto 0;box-shadow:0 18px 40px -18px #000}
+.share-icon{width:190px;height:190px;margin:22px auto 0;border-radius:14px;background:rgba(255,255,255,.06);color:var(--mu-2);font-size:64px;display:grid;place-items:center}
+.share-label{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu-2);font-weight:600;margin-top:20px}
+#song-share-title{font-family:"Bricolage Grotesque",sans-serif;font-size:25px;margin:8px 0 0;letter-spacing:-.03em;line-height:1.15;word-break:break-word;color:var(--tx)}
+.share-note{font-size:14px;color:var(--mu);margin-top:10px}
+.share-actions{display:grid;gap:9px;margin-top:20px}
+.share-btn{display:block;padding:14px;border-radius:12px;font-weight:600;font-size:15.5px}
+.share-primary{background:var(--acc);color:var(--acc-ink)}
+.share-secondary{background:rgba(255,255,255,.08);color:var(--tx)}
+.share-continue{margin-top:14px;background:none;border:0;color:var(--mu-2);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit}
+
 /* reveal on scroll: the live site's own values (24px rise, .75s) */
 .rv{opacity:0;transform:translateY(24px);transition:opacity .75s cubic-bezier(.2,.7,.2,1),transform .75s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
@@ -369,6 +396,10 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
 <noscript><style>.rv{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="oa-banner" class="hidden">
+  <div class="oa-in"><span id="oa-msg">Open this link in MusicNest</span><a id="oa-open" href="#">Open in MusicNest</a><a id="oa-dl" href="https://github.com/dev-stack12692/MusicNest/releases/latest">Download the APK</a></div>
+</div>
 <nav class="nav">
   <div class="nav-in">
     <a class="brand" href="https://musicnest.me"><img src="icon.svg" alt="" width="30" height="30">MusicNest</a>
@@ -663,6 +694,23 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
   </div>
 </footer>
 
+<section id="song-share" hidden aria-labelledby="song-share-title">
+  <div class="share-card">
+    <button id="song-share-close" class="share-close" type="button" aria-label="Close">&#10005;</button>
+    <div class="share-brand"><img src="icon.svg" alt=""><span>MusicNest</span></div>
+    <img id="song-share-art" alt="" hidden>
+    <div class="share-icon" aria-hidden="true">&#9834;</div>
+    <p class="share-label">Shared with you</p>
+    <h1 id="song-share-title"></h1>
+    <p class="share-note">Open this song in MusicNest.<br>Don&rsquo;t have the app? Get it below.</p>
+    <div class="share-actions">
+      <a id="song-share-open" class="share-btn share-primary" href="#">Open in MusicNest</a>
+      <a class="share-btn share-secondary" href="https://github.com/dev-stack12692/MusicNest/releases/latest">Get the APK</a>
+    </div>
+    <button id="song-share-continue" class="share-continue" type="button">Continue to the website</button>
+  </div>
+</section>
+
 <script>
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -831,6 +879,89 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
       es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
     },{rootMargin:'0px 0px -8% 0px',threshold:.08});
     els.forEach(function(e){ io.observe(e); });
+  })();
+
+
+  /* shared links: the ?q= song screen and the open-in-app banner, carried over from the live page */
+  (function(){
+    var u=new URLSearchParams(location.search),pl=u.get('playlist'),q=u.get('q'),href=null,msg='';
+    if(q!==null){
+      q=q.replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,100);
+      if(q){
+        var screen=document.getElementById('song-share'),open=document.getElementById('song-share-open');
+        document.getElementById('song-share-title').textContent='Play '+q;
+        open.setAttribute('href','musicnest://play?q='+encodeURIComponent(q));
+        screen.hidden=false;
+        try{
+          var qs=q.split('|')[0].replace(/[\(\[](?:[^\)\]]*)[\)\]]/g,' ').replace(/\b(created by|source|official|video|audio|lyrical|lyrics|full song|hd|4k)\b[^|]*/gi,' ').replace(/\s+/g,' ').trim().slice(0,80);
+          if(qs){
+            fetch('/artwork.php?q='+encodeURIComponent(qs)).then(function(r){return r.ok?r.json():null}).then(function(d){
+              if(!d||!d.art)return;
+              var img=document.getElementById('song-share-art');
+              img.onload=function(){img.hidden=false;var ic=screen.querySelector('.share-icon');if(ic)ic.style.display='none'};
+              img.alt=d.track||'';
+              img.src=d.art;
+            }).catch(function(){});
+          }
+        }catch(e){}
+        var previousOverflow=document.body.style.overflow;
+        document.body.style.overflow='hidden';
+        function closeShare(){screen.hidden=true;document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',onKey)}
+        function onKey(e){if(e.key==='Escape')closeShare()}
+        document.getElementById('song-share-continue').addEventListener('click',closeShare);
+        document.getElementById('song-share-close').addEventListener('click',closeShare);
+        document.addEventListener('keydown',onKey);
+        return;
+      }
+    }
+    var nm=u.get('name'),sg=u.get('songs'),xtra=sg?('&name='+encodeURIComponent((nm||'').slice(0,80))+'&songs='+encodeURIComponent(sg.slice(0,3000))):'';
+    if(pl!==null&&/^[A-Za-z0-9_-]{1,64}$/.test(pl)){href='musicnest://playlist?id='+encodeURIComponent(pl)+xtra;msg='Open this playlist in MusicNest'}
+    else if(sg){href='musicnest://playlist?shared=1'+xtra;msg='Open this playlist in MusicNest'}
+    if(!href)return;
+    var b=document.getElementById('oa-banner');if(!b)return;
+    document.getElementById('oa-open').setAttribute('href',href);
+    document.getElementById('oa-msg').textContent=msg;
+    b.classList.remove('hidden');
+  })();
+
+
+  /* the live page's background canvas, thinned out: dpr capped at 2, fewer flakes, 30fps, paused when hidden */
+  (function(){
+    var c=document.getElementById('snow');
+    if(!c) return;
+    if(reduce) return;
+    var ctx=c.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0,fl=[],raf=null,last=0,rt=null;
+    function build(){
+      var n = W<520 ? 18 : (W<900 ? 26 : 40);
+      fl=[];
+      for(var i=0;i<n;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*1.9,s:9+Math.random()*15,p:Math.random()*6.283,a:0.2+Math.random()*0.42});
+    }
+    function size(){
+      W=c.clientWidth;H=c.clientHeight;
+      c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      build();
+    }
+    function frame(t){
+      raf=requestAnimationFrame(frame);
+      if(t-last<33) return;
+      var dt=Math.min((t-last)/1000,0.05);
+      last=t;
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<fl.length;i++){
+        var p=fl[i];
+        p.y+=p.s*dt;p.p+=dt*0.9;p.x+=Math.sin(p.p)*7*dt;
+        if(p.y>H+4){p.y=-4;p.x=Math.random()*W;}
+        if(p.x<-8)p.x=W+6;else if(p.x>W+8)p.x=-6;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.2832);
+        ctx.fillStyle='rgba(244,244,246,'+p.a.toFixed(2)+')';ctx.fill();
+      }
+    }
+    function start(){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+    function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+    size();start();
+    window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(size,180);},{passive:true});
+    document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
   })();
 
   /* live stats from the public repo */
