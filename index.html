@@ -742,7 +742,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
     if(!rail || reduce) return;
 
     var originals = [].slice.call(rail.children);
-    var period = 0, gap = 0, rafId = 0, last = 0, paused = true, idle = 0, seen = false, hidden = false, rt = 0, pos = 0;
+    var period = 0, gap = 0, rafId = 0, last = 0, paused = true, idle = 0, seen = false, hidden = false, rt = 0, pos = 0, touched = false;
     var LOOP = 72000;    /* one full set every 72s, the pace of the live strip */
 
     function cloneSet(){
@@ -779,13 +779,14 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
     function hold(){
       clearTimeout(idle);
       paused = true;
-      rail.classList.remove('is-drift');   /* snap comes back the moment he touches it */
+      touched = true;   /* snap comes back on his first scroll, not the instant he touches it */
     }
     function resumeIn(ms){
       hold();
       idle = setTimeout(function(){
         if(!period) return;
         pos = rail.scrollLeft;
+        touched = false;
         paused = false;
         rail.classList.add('is-drift');
       }, ms);
@@ -795,6 +796,9 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
     for(var i=0;i<inputs.length;i++){
       rail.addEventListener(inputs[i], function(){ resumeIn(3500); }, {passive:true});
     }
+    rail.addEventListener('scroll', function(){
+      if(touched && rail.classList.contains('is-drift')) rail.classList.remove('is-drift');
+    }, {passive:true});
     rail.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') resumeIn(4000); }, {passive:true});
     rail.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse') resumeIn(1200); }, {passive:true});
 
