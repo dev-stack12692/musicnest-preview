@@ -742,7 +742,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
     if(!rail || reduce) return;
 
     var originals = [].slice.call(rail.children);
-    var period = 0, gap = 0, rafId = 0, last = 0, paused = true, idle = 0, seen = false, hidden = false, rt = 0;
+    var period = 0, gap = 0, rafId = 0, last = 0, paused = true, idle = 0, seen = false, hidden = false, rt = 0, pos = 0;
     var LOOP = 72000;    /* one full set every 72s, the pace of the live strip */
 
     function cloneSet(){
@@ -772,8 +772,9 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
       var dt = last ? Math.min(t - last, 50) : 0;
       last = t;
       if(paused || hidden || !seen || !period) return;
-      rail.scrollLeft += (period / LOOP) * dt;
-      if(rail.scrollLeft >= period) rail.scrollLeft -= period;
+      pos += (period / LOOP) * dt;          /* kept as a float: rounding scrollLeft every frame would speed it up */
+      if(pos >= period) pos -= period;
+      rail.scrollLeft = pos;
     }
     function hold(){
       clearTimeout(idle);
@@ -784,6 +785,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
       hold();
       idle = setTimeout(function(){
         if(!period) return;
+        pos = rail.scrollLeft;
         paused = false;
         rail.classList.add('is-drift');
       }, ms);
@@ -808,6 +810,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
 
     fill();
     if(rail.scrollLeft) rail.scrollLeft = 0;
+    pos = rail.scrollLeft;
     paused = false; last = 0;
     rail.classList.add('is-drift');
     rafId = requestAnimationFrame(tick);
