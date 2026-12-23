@@ -726,7 +726,7 @@ footer{padding-block:38px 44px;border-top:1px solid rgba(255,255,255,.07);margin
         (rel.assets||[]).forEach(function(a){
           if(/\.apk$/i.test(a.name)) downloads += a.download_count || 0;
         });
-        if(!latest && !rel.prerelease) latest = rel;
+        if(!latest && !rel.prerelease && !rel.draft) latest = rel;
       });
       var totalEl = document.getElementById('st-total');
       var tagEl = document.getElementById('st-tag');
